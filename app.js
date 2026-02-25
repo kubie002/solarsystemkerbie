@@ -278,13 +278,13 @@ createApp({
     }
 
     function starStyle(n) {
-      const seed = n * 9301 + 49297;
-      const rng = (s) => (s % 233280) / 233280;
-      const x = rng(seed) * 100;
-      const y = rng(seed * 7 + 12345) * 100;
-      const size = rng(seed * 3) * 2.5 + 0.5;
-      const delay = rng(seed * 11) * 5;
-      const duration = rng(seed * 13) * 3 + 2;
+      const fract = (x) => x - Math.floor(x);
+      const rand = (a, b) => fract(Math.sin(a * 127.1 + b * 311.7) * 43758.5453123);
+      const x = rand(n, 1) * 100;
+      const y = rand(n, 2) * 100;
+      const size = rand(n, 3) * 2.5 + 0.5;
+      const delay = rand(n, 4) * 6;
+      const duration = rand(n, 5) * 3 + 2;
       return {
         left: x + "%",
         top: y + "%",

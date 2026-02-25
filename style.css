@@ -196,6 +196,7 @@ body {
   cursor: pointer;
   position: relative;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+  touch-action: manipulation;
 }
 
 .planet::before {
@@ -770,29 +771,51 @@ body {
 }
 
 @media (max-width: 900px) {
+  .solar-system { transform: scale(0.52); }
+
   .detail-container {
     flex-direction: column;
-    gap: 30px;
+    gap: 24px;
+  }
+
+  /* Let the outer overlay handle all scrolling on mobile */
+  .detail-info {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
   }
 
   .detail-img-wrap {
-    width: 240px;
-    height: 240px;
+    width: 220px;
+    height: 220px;
   }
 
   .detail-img-wrap.saturn {
-    width: 320px;
-    height: 240px;
+    width: 300px;
+    height: 220px;
   }
 
   .detail-header h2 { font-size: 32px; }
-  .detail-stats { grid-template-columns: 1fr; }
+  .detail-stats { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 768px) {
-  .solar-system { transform: scale(0.45); }
+  .solar-system { transform: scale(0.38); }
   .title { font-size: 16px; letter-spacing: 4px; }
-  .info-panel { width: 280px; padding: 20px 18px; bottom: 16px; left: 16px; }
+
+  .info-panel {
+    width: calc(100vw - 32px);
+    left: 16px;
+    bottom: 16px;
+    padding: 16px 14px;
+  }
+
+  .close-btn {
+    top: 16px;
+    right: 16px;
+  }
+
+  .detail-overlay { padding: 70px 14px 20px; }
 
   .detail-img-wrap {
     width: 180px;
@@ -805,5 +828,50 @@ body {
   }
 
   .detail-header h2 { font-size: 26px; }
-  .detail-overlay { padding: 20px 14px; }
+}
+
+@media (max-width: 480px) {
+  .solar-system { transform: scale(0.30); }
+  .title { font-size: 13px; letter-spacing: 3px; top: 14px; }
+
+  .info-panel {
+    left: 0;
+    right: 0;
+    width: 100%;
+    bottom: 0;
+    border-radius: 16px 16px 0 0;
+    padding: 14px 16px;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+
+  .close-btn {
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    font-size: 26px;
+  }
+
+  .detail-overlay { padding: 60px 10px 16px; }
+
+  .detail-img-wrap {
+    width: 140px;
+    height: 140px;
+  }
+
+  .detail-img-wrap.saturn {
+    width: 200px;
+    height: 140px;
+  }
+
+  .detail-header h2 { font-size: 20px; }
+  .detail-desc { font-size: 13px; margin-bottom: 16px; }
+  .stat-card { padding: 10px 12px; gap: 8px; }
+  .detail-facts li { padding: 10px 12px; font-size: 12px; }
+}
+
+@media (max-width: 360px) {
+  .solar-system { transform: scale(0.25); }
+  .title { font-size: 11px; letter-spacing: 2px; top: 12px; }
 }
