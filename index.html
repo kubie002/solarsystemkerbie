@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar System Explorer</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <h1 class="title">Solar System Explorer</h1>
+
+    <!-- Hover Info Panel -->
+    <transition name="panel">
+      <div v-if="activePlanetData && !selectedPlanet" class="info-panel" :class="activePlanetData.className">
+        <div class="panel-accent"></div>
+        <h2>{{ activePlanetData.name }}</h2>
+        <p class="planet-type">{{ activePlanetData.type }}</p>
+        <p class="planet-desc">{{ activePlanetData.description }}</p>
+        <div class="facts-grid">
+          <div class="fact">
+            <span class="fact-label">Distance</span>
+            <span class="fact-value">{{ activePlanetData.distance }}</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Diameter</span>
+            <span class="fact-value">{{ activePlanetData.diameter }}</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Day Length</span>
+            <span class="fact-value">{{ activePlanetData.dayLength }}</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Year Length</span>
+            <span class="fact-value">{{ activePlanetData.yearLength }}</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Moons</span>
+            <span class="fact-value">{{ activePlanetData.moons }}</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Temperature</span>
+            <span class="fact-value">{{ activePlanetData.temperature }}</span>
+          </div>
+        </div>
+        <p class="click-hint">Click for details</p>
+      </div>
+    </transition>
+
+    <!-- ═══ DETAIL OVERLAY (click zoom) ═══ -->
+    <transition name="zoom">
+      <div v-if="selectedPlanet" class="detail-overlay" @click.self="closeDetail">
+        <button class="close-btn" @click="closeDetail" aria-label="Close">&times;</button>
+
+        <div class="detail-container">
+          <!-- Planet Visual -->
+          <div class="detail-visual">
+            <div class="detail-glow" :class="selectedPlanet.className"></div>
+            <div class="detail-img-wrap" :class="selectedPlanet.className">
+              <img
+                :src="selectedPlanet.image"
+                :alt="selectedPlanet.name + ' — NASA'"
+                class="detail-img"
+                draggable="false"
+              />
+              <div class="img-lighting"></div>
+            </div>
+            <span class="detail-planet-label">{{ selectedPlanet.name }}</span>
+            <span class="img-credit">NASA / Public Domain</span>
+          </div>
+
+          <!-- Planet Info -->
+          <div class="detail-info">
+            <div class="detail-header">
+              <h2>{{ selectedPlanet.name }}</h2>
+              <span class="detail-badge" :class="selectedPlanet.className">{{ selectedPlanet.type }}</span>
+            </div>
+
+            <p class="detail-desc">{{ selectedPlanet.description }}</p>
+
+            <div class="detail-stats">
+              <div class="stat-card">
+                <span class="stat-icon">&#9737;</span>
+                <div><span class="stat-label">Distance from Sun</span><span class="stat-value">{{ selectedPlanet.distance }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#9711;</span>
+                <div><span class="stat-label">Diameter</span><span class="stat-value">{{ selectedPlanet.diameter }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#9788;</span>
+                <div><span class="stat-label">Day Length</span><span class="stat-value">{{ selectedPlanet.dayLength }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#8635;</span>
+                <div><span class="stat-label">Year Length</span><span class="stat-value">{{ selectedPlanet.yearLength }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#9789;</span>
+                <div><span class="stat-label">Moons</span><span class="stat-value">{{ selectedPlanet.moons }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#9832;</span>
+                <div><span class="stat-label">Temperature</span><span class="stat-value">{{ selectedPlanet.temperature }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#8595;</span>
+                <div><span class="stat-label">Gravity</span><span class="stat-value">{{ selectedPlanet.gravity }}</span></div>
+              </div>
+              <div class="stat-card">
+                <span class="stat-icon">&#9729;</span>
+                <div><span class="stat-label">Atmosphere</span><span class="stat-value">{{ selectedPlanet.atmosphere }}</span></div>
+              </div>
+            </div>
+
+            <div class="detail-facts">
+              <h3>Did You Know?</h3>
+              <ul>
+                <li v-for="(fact, i) in selectedPlanet.funFacts" :key="i" :style="{ animationDelay: (0.5 + i * 0.1) + 's' }">
+                  {{ fact }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ═══ SOLAR SYSTEM ═══ -->
+    <div class="solar-system" :class="{ dimmed: selectedPlanet }">
+      <!-- Sun -->
+      <div class="sun">
+        <div class="sun-corona"></div>
+        <div class="sun-surface"></div>
+        <div class="sun-glare"></div>
+      </div>
+
+      <!-- Orbits & Planets -->
+      <div
+        v-for="(planet, index) in planets"
+        :key="planet.name"
+        class="orbit"
+        :class="{ 'orbit-active': activePlanet === planet.name }"
+        :style="orbitStyle(index)"
+      >
+        <div class="planet-wrapper" :style="wrapperStyle(index)">
+          <div
+            class="planet"
+            :class="[planet.className, { active: activePlanet === planet.name }]"
+            :style="planetSizeStyle(planet)"
+            @mouseenter="onPlanetEnter(planet.name)"
+            @mouseleave="onPlanetLeave"
+            @click="selectPlanet(planet)"
+          >
+            <div v-if="planet.hasRing" class="ring"></div>
+          </div>
+          <span
+            class="planet-label"
+            :class="{ active: activePlanet === planet.name }"
+          >{{ planet.name }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stars -->
+    <div class="stars">
+      <div
+        v-for="n in 250"
+        :key="n"
+        class="star"
+        :style="starStyle(n)"
+      ></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
