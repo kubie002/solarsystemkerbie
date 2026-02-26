@@ -130,7 +130,11 @@
     <!-- ═══ SOLAR SYSTEM ═══ -->
     <div class="solar-system" :class="{ dimmed: selectedPlanet }">
       <!-- Sun -->
-      <div class="sun">
+      <div class="sun"
+        @mouseenter="onSunEnter"
+        @mouseleave="onSunLeave"
+        @click="selectSun"
+      >
         <div class="sun-corona"></div>
         <div class="sun-surface"></div>
         <div class="sun-glare"></div>

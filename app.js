@@ -3,7 +3,31 @@ const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
 createApp({
   setup() {
     const activePlanet = ref(null);
+    const activeSun = ref(false);
     const selectedPlanet = ref(null);
+
+    const sunData = {
+      name: "The Sun",
+      className: "star-sun",
+      image: "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg",
+      type: "Yellow Dwarf Star",
+      description:
+        "The Sun is the star at the center of our solar system. Its immense gravity holds all planets, moons, asteroids, and comets in orbit. It accounts for 99.86% of the total mass of the solar system and generates energy through nuclear fusion in its core.",
+      distance: "0 km (Center)",
+      diameter: "1,392,700 km",
+      dayLength: "25 Earth days (equator)",
+      yearLength: "225 million years (galactic orbit)",
+      moons: "All planets orbit it",
+      temperature: "5,500°C surface / 15,000,000°C core",
+      gravity: "274 m/s²",
+      atmosphere: "H (73%) He (25%)",
+      funFacts: [
+        "The Sun contains 99.86% of all the mass in the solar system — over 1.3 million Earths could fit inside it.",
+        "Light from the Sun takes about 8 minutes and 20 seconds to reach Earth.",
+        "The Sun's core reaches 15 million°C, where hydrogen atoms fuse into helium, releasing enormous energy.",
+        "The Sun is about 4.6 billion years old and is roughly halfway through its expected 10-billion-year lifespan.",
+      ],
+    };
 
     const planets = ref([
       {
@@ -219,6 +243,7 @@ createApp({
     const orbitRadii = [85, 125, 170, 220, 295, 365, 430, 490];
 
     const activePlanetData = computed(() => {
+      if (activeSun.value) return sunData;
       if (!activePlanet.value) return null;
       return planets.value.find((p) => p.name === activePlanet.value);
     });
@@ -236,6 +261,21 @@ createApp({
     function selectPlanet(planet) {
       selectedPlanet.value = planet;
       activePlanet.value = null;
+    }
+
+    function onSunEnter() {
+      if (!selectedPlanet.value) {
+        activeSun.value = true;
+      }
+    }
+
+    function onSunLeave() {
+      activeSun.value = false;
+    }
+
+    function selectSun() {
+      selectedPlanet.value = sunData;
+      activeSun.value = false;
     }
 
     function closeDetail() {
@@ -303,6 +343,9 @@ createApp({
       onPlanetEnter,
       onPlanetLeave,
       selectPlanet,
+      onSunEnter,
+      onSunLeave,
+      selectSun,
       closeDetail,
       orbitStyle,
       wrapperStyle,
