@@ -42,6 +42,14 @@ body {
   white-space: nowrap;
 }
 
+.title-by {
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 4px;
+  opacity: 0.45;
+  text-transform: uppercase;
+}
+
 /* ── Stars ────────────────────────────────────── */
 .stars {
   position: fixed;
